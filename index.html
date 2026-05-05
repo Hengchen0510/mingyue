@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ming Career Assessment - Free Online Career Personality Test</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', 'Helvetica Neue', sans-serif; }
+        :root {
+            --primary-color: #4a6fa5; --secondary-color: #6b8cbc;
+            --accent-red: #e74c3c; --accent-yellow: #f1c40f;
+            --accent-green: #2ecc71; --accent-blue: #3498db;
+            --light-bg: #f8f9fa; --dark-text: #2c3e50;
+        }
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%); min-height: 100vh; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; margin-bottom: 20px; }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo-icon { color: var(--primary-color); font-size: 28px; }
+        .logo-text { font-size: 28px; font-weight: 700; background: linear-gradient(90deg, #4a6fa5, #6b8cbc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .main-content { display: flex; flex-direction: column; min-height: 70vh; }
+        .welcome-section, .question-section, .result-section { background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); margin-bottom: 30px; display: none; }
+        .active-section { display: block; }
+        .section-title { font-size: 28px; margin-bottom: 20px; color: var(--dark-text); position: relative; padding-bottom: 15px; }
+        .section-title:after { content: ''; position: absolute; bottom: 0; left: 0; width: 60px; height: 4px; background: linear-gradient(90deg, var(--accent-red), var(--accent-yellow)); border-radius: 2px; }
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 40px; }
+        .nav-btn { padding: 14px 30px; border-radius: 30px; border: none; font-weight: 600; font-size: 16px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 8px; }
+        .btn-start, .btn-next, .btn-restart { background: var(--primary-color); color: white; }
+        .btn-prev { background: #f8f9fa; color: var(--dark-text); border: 2px solid #e9ecef; }
+        .btn-next:disabled { background: #bdc3c7; cursor: not-allowed; }
+        .question-text { font-size: 22px; margin-bottom: 30px; line-height: 1.5; }
+        .options-container { display: flex; flex-direction: column; gap: 15px; }
+        .option { padding: 20px; border: 2px solid #e9ecef; border-radius: 12px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; }
+        .option.selected { border-color: var(--primary-color); background-color: rgba(74, 111, 165, 0.05); }
+        .option-letter { width: 40px; height: 40px; background: #f1f3f5; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; font-weight: 700; color: var(--dark-text); }
+        .selected .option-letter { background: var(--primary-color); color: white; }
+        .result-scores { display: flex; justify-content: space-between; margin: 40px 0; flex-wrap: wrap; gap: 20px; }
+        .score-card { flex: 1; min-width: 200px; padding: 25px; border-radius: 15px; text-align: center; color: white; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .score-card.red { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .score-card.yellow { background: linear-gradient(135deg, #f1c40f, #f39c12); }
+        .score-card.green { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+        .score-card.blue { background: linear-gradient(135deg, #3498db, #2980b9); }
+        .histogram { display: flex; align-items: flex-end; justify-content: space-around; height: 300px; padding-bottom: 40px; border-bottom: 2px solid #dee2e6; }
+        .histogram-bar { width: 70px; border-radius: 8px 8px 0 0; position: relative; }
+        .color-explanation { margin: 40px 0; }
+        .color-item { margin-bottom: 25px; padding: 20px; border-radius: 12px; background: #f8f9fa; }
+        .color-title { font-size: 20px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .career-advice { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 15px; margin: 30px 0; }
+        .advice-title { font-size: 24px; margin-bottom: 20px; }
+        .advice-list { list-style-type: none; }
+        .advice-list li { margin-bottom: 12px; padding-left: 25px; position: relative; }
+        .advice-list li:before { content: '✓'; position: absolute; left: 0; color: #2ecc71; font-weight: bold; }
+        footer { text-align: center; padding: 30px 0; color: #7f8c8d; font-size: 14px; border-top: 1px solid #e9ecef; margin-top: 30px; }
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            header { flex-direction: column; gap: 15px; align-items: flex-start; }
+            .welcome-section, .question-section, .result-section { padding: 25px 20px; }
+            .section-title { font-size: 24px; }
+            .question-text { font-size: 20px; }
+            .score-card { min-width: 100%; }
+            .histogram-bar { width: 50px; }
+            .nav-buttons { flex-direction: column; gap: 15px; }
+            .nav-btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-moon logo-icon"></i>
+                <div class="logo-text">Ming Career Assessment</div>
+            </div>
+        </header>
+        
+        <main class="main-content">
+            <section class="welcome-section active-section" id="welcome-section">
+                <h1 class="section-title">Welcome to Ming Career Assessment</h1>
+                <div class="welcome-text" style="font-size: 18px; line-height: 1.6; color: #555; margin-bottom: 30px;">
+                    <p>This assessment is based on the DISC behavioral style theory, designed to help you discover your professional behavioral tendencies through 30 carefully crafted questions.</p>
+                    <p style="margin-top: 15px;">The assessment will take approximately 10-15 minutes to complete. Please answer each question honestly based on your natural preferences.</p>
+                </div>
+                <div class="nav-buttons">
+                    <div></div>
+                    <button class="nav-btn btn-start" id="start-btn">
+                        <span>Start Assessment</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </section>
+            
+            <section class="question-section" id="question-section">
+                <div class="question-number" id="question-number" style="color: #666; margin-bottom: 10px; font-size: 16px;">Question 1 of 30</div>
+                <h2 class="question-text" id="question-text"></h2>
+                <div class="options-container" id="options-container"></div>
+                <div class="nav-buttons">
+                    <button class="nav-btn btn-prev" id="prev-btn" disabled>
+                        <i class="fas fa-arrow-left"></i>
+                        <span>Previous</span>
+                    </button>
+                    <button class="nav-btn btn-next" id="next-btn" disabled>
+                        <span>Next</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </section>
+            
+            <section class="result-section" id="result-section">
+                <div class="result-header">
+                    <h1 class="section-title">Your Career Color Report</h1>
+                    <p style="color: #666; margin-bottom: 30px; font-size: 18px;">Based on your responses, here is your DISC behavioral style analysis:</p>
+                </div>
+                
+                <div class="result-scores" id="result-scores"></div>
+                
+                <div class="histogram" id="histogram-container"></div>
+                
+                <div class="color-explanation">
+                    <h2 style="margin-bottom: 25px; color: var(--dark-text);">Color Meaning & Interpretation</h2>
+                    
+                    <div class="color-item">
+                        <div class="color-title" style="color: #e74c3c;">
+                            <div style="width: 20px; height: 20px; background: #e74c3c; border-radius: 4px;"></div>
+                            <span>Red (Dominance)</span>
+                        </div>
+                        <p>You are results-oriented, decisive, and competitive. You prefer to take charge and make things happen. In the workplace, you excel in leadership positions and thrive in challenging environments.</p>
+                    </div>
+                    
+                    <div class="color-item">
+                        <div class="color-title" style="color: #f1c40f;">
+                            <div style="width: 20px; height: 20px; background: #f1c40f; border-radius: 4px;"></div>
+                            <span>Yellow (Influence)</span>
+                        </div>
+                        <p>You are enthusiastic, persuasive, and sociable. You enjoy collaborating with others and are skilled at building relationships. Your optimism and communication skills make you effective in team settings.</p>
+                    </div>
+                    
+                    <div class="color-item">
+                        <div class="color-title" style="color: #2ecc71;">
+                            <div style="width: 20px; height: 20px; background: #2ecc71; border-radius: 4px;"></div>
+                            <span>Green (Steadiness)</span>
+                        </div>
+                        <p>You are patient, reliable, and cooperative. You value stability and prefer consistent, predictable environments. You excel in supportive roles and are known for your loyalty and team spirit.</p>
+                    </div>
+                    
+                    <div class="color-item">
+                        <div class="color-title" style="color: #3498db;">
+                            <div style="width: 20px; height: 20px; background: #3498db; border-radius: 4px;"></div>
+                            <span>Blue (Conscientiousness)</span>
+                        </div>
+                        <p>You are analytical, precise, and quality-focused. You value accuracy and enjoy working with data and details. Your systematic approach ensures high standards in everything you do.</p>
+                    </div>
+                </div>
+                
+                <div class="career-advice">
+                    <h2 class="advice-title">Career Development Recommendations</h2>
+                    <ul class="advice-list">
+                        <li><strong>Leverage your strengths</strong> in roles that match your dominant color style</li>
+                        <li><strong>Develop complementary skills</strong> to balance your behavioral tendencies</li>
+                        <li><strong>Seek work environments</strong> that align with your natural preferences</li>
+                        <li><strong>Communicate effectively</strong> with colleagues who have different styles</li>
+                        <li><strong>Set realistic goals</strong> that challenge you without causing burnout</li>
+                    </ul>
+                </div>
+                
+                <div class="nav-buttons">
+                    <button class="nav-btn btn-restart" id="restart-btn">
+                        <i class="fas fa-redo"></i>
+                        <span>Retake Assessment</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>Ming Career Assessment © 2023 | Based on DISC Behavioral Style Theory</p>
+            <p style="margin-top: 10px; font-size: 13px;">This assessment is for educational purposes only. For professional career guidance, consult with a certified career counselor.</p>
+        </footer>
+    </div>
+
+    <script>
+        // 30 Career Assessment Questions (English Version)
+        const questions = [
+            { text: "In team projects, I usually prefer to:", options: [
+                "Take a leadership role and drive the project forward", 
+                "Energize the team and facilitate communication", 
+                "Support the team and ensure everyone can participate", 
+                "Plan carefully and ensure every detail is addressed"
+            ]},
+            { text: "When facing a new learning task, I tend to:", options: [
+                "Quickly grasp the core concepts and apply them immediately", 
+                "Find interesting learning partners to explore together", 
+                "Follow guided steps and progress steadily", 
+                "Study in depth and ensure complete understanding before taking action"
+            ]},
+            { text: "When making decisions, I typically:", options: [
+                "Make quick decisions based on available information", 
+                "Discuss with others and consider their opinions", 
+                "Take time to think and avoid rushing", 
+                "Analyze all data thoroughly before deciding"
+            ]},
+            { text: "In social situations, I usually:", options: [
+                "Take initiative to lead conversations", 
+                "Enjoy meeting new people and making connections", 
+                "Listen more than I speak", 
+                "Observe and analyze the dynamics before participating"
+            ]},
+            { text: "When working on a task, I focus on:", options: [
+                "Achieving results as quickly as possible", 
+                "Making the process enjoyable for everyone", 
+                "Maintaining stability and consistency", 
+                "Ensuring accuracy and quality"
+            ]},
+            { text: "When facing challenges, I tend to:", options: [
+                "Confront them directly and find immediate solutions", 
+                "Seek support and collaboration from others", 
+                "Approach them cautiously and patiently", 
+                "Analyze the problem systematically before acting"
+            ]},
+            { text: "My communication style is typically:", options: [
+                "Direct and to the point", 
+                "Enthusiastic and expressive", 
+                "Calm and measured", 
+                "Precise and detailed"
+            ]},
+            { text: "In a work environment, I value most:", options: [
+                "Achievement and recognition", 
+                "Positive relationships and teamwork", 
+                "Stability and security", 
+                "Accuracy and competence"
+            ]},
+            { text: "When receiving feedback, I prefer:", options: [
+                "Direct, honest feedback about results", 
+                "Encouraging feedback that acknowledges effort", 
+                "Constructive feedback delivered gently", 
+                "Detailed, specific feedback with examples"
+            ]},
+            { text: "My approach to deadlines is:", options: [
+                "Finish early to move on to the next challenge", 
+                "Work steadily with occasional bursts of energy", 
+                "Maintain a consistent pace to meet deadlines", 
+                "Plan carefully to ensure quality by the deadline"
+            ]},
+            { text: "In meetings, I usually:", options: [
+                "Take charge and drive the agenda", 
+                "Contribute ideas and energize the discussion", 
+                "Listen carefully and support others' ideas", 
+                "Analyze information and ask clarifying questions"
+            ]},
+            { text: "When learning something new, I prefer:", options: [
+                "Hands-on experience and immediate application", 
+                "Group learning and discussion", 
+                "Structured guidance and clear instructions", 
+                "Thorough research and understanding of theory"
+            ]},
+            { text: "My ideal work environment includes:", options: [
+                "Fast pace and challenging goals", 
+                "Friendly colleagues and social interaction", 
+                "Predictable routines and clear expectations", 
+                "Opportunities for deep focus and analysis"
+            ]},
+            { text: "When solving problems, I typically:", options: [
+                "Trust my instincts and take decisive action", 
+                "Brainstorm with others to generate options", 
+                "Consider all perspectives before proceeding", 
+                "Gather data and analyze systematically"
+            ]},
+            { text: "In conflict situations, I tend to:", options: [
+                "Address issues directly and seek resolution", 
+                "Mediate and find common ground", 
+                "Avoid confrontation and seek harmony", 
+                "Analyze the root cause before responding"
+            ]},
+            { text: "My approach to risk is generally:", options: [
+                "Willing to take calculated risks for potential rewards", 
+                "Comfortable with social risks but cautious about others", 
+                "Prefer to avoid unnecessary risks", 
+                "Analyze risks thoroughly before proceeding"
+            ]},
+            { text: "When working with others, I contribute most by:", options: [
+                "Providing direction and driving progress", 
+                "Building morale and facilitating communication", 
+                "Offering support and maintaining stability", 
+                "Ensuring accuracy and attention to detail"
+            ]},
+            { text: "My energy level throughout the day is typically:", options: [
+                "High intensity with focused bursts", 
+                "Variable with social interaction boosting energy", 
+                "Steady and consistent", 
+                "Focused during analytical tasks"
+            ]},
+            { text: "When setting goals, I usually:", options: [
+                "Set ambitious, challenging targets", 
+                "Set goals that involve collaboration", 
+                "Set realistic, achievable goals", 
+                "Set specific, measurable goals"
+            ]},
+            { text: "In unfamiliar situations, I tend to:", options: [
+                "Take initiative and adapt quickly", 
+                "Connect with others to navigate together", 
+                "Observe and proceed cautiously", 
+                "Research and prepare thoroughly"
+            ]},
+            { text: "My decision-making speed is generally:", options: [
+                "Quick and decisive", 
+                "Moderate, with input from others", 
+                "Deliberate and careful", 
+                "Methodical and data-driven"
+            ]},
+            { text: "When receiving instructions, I prefer:", options: [
+                "Clear objectives with freedom on methods", 
+                "Verbal explanations with examples", 
+                "Step-by-step written guidelines", 
+                "Detailed specifications and parameters"
+            ]},
+            { text: "My approach to change is typically:", options: [
+                "Embrace it as an opportunity", 
+                "Adapt with support from others", 
+                "Prefer gradual, managed change", 
+                "Analyze implications before accepting"
+            ]},
+            { text: "In creative tasks, I usually:", options: [
+                "Generate many ideas quickly", 
+                "Collaborate to build on others' ideas", 
+                "Refine and improve existing concepts", 
+                "Research thoroughly before creating"
+            ]},
+            { text: "My response to pressure is generally:", options: [
+                "Thrive under pressure and tight deadlines", 
+                "Perform better with supportive colleagues", 
+                "Maintain composure and steady pace", 
+                "Focus intensely on details and quality"
+            ]},
+            { text: "When delegating tasks, I typically:", options: [
+                "Assign tasks clearly and expect results", 
+                "Explain the purpose and encourage collaboration", 
+                "Provide support and check in regularly", 
+                "Give detailed instructions and specifications"
+            ]},
+            { text: "My learning preference is:", options: [
+                "Learn by doing and experimenting", 
+                "Learn through discussion and sharing", 
+                "Learn through repetition and practice", 
+                "Learn through research and study"
+            ]},
+            { text: "In evaluating success, I focus on:", options: [
+                "Achieving goals and measurable results", 
+                "Positive relationships and team satisfaction", 
+                "Consistent performance and reliability", 
+                "Accuracy and quality of work"
+            ]},
+            { text: "My communication preference is:", options: [
+                "Brief, action-oriented messages", 
+                "Engaging, story-based communication", 
+                "Clear, straightforward explanations", 
+                "Detailed, comprehensive information"
+            ]},
+            { text: "When facing uncertainty, I tend to:", options: [
+                "Take action to create clarity", 
+                "Seek reassurance from trusted colleagues", 
+                "Wait for more information before acting", 
+                "Research extensively to reduce uncertainty"
+            ]}
+        ];
+        
+        let currentQuestionIndex = 0;
+        let answers = [];
+        
+        // Initialize with random answers for demo
+        function initializeDemoAnswers() {
+            answers = [];
+            for (let i = 0; i < questions.length; i++) {
+                answers.push(Math.floor(Math.random() * 4)); // Random answer 0-3
+            }
+        }
+        
+        // Calculate DISC scores
+        function calculateScores() {
+            // Each answer corresponds to a DISC color: 0=Red, 1=Yellow, 2=Green, 3=Blue
+            const scores = { red: 0, yellow: 0, green: 0, blue: 0 };
+            
+            answers.forEach(answer => {
+                if (answer === 0) scores.red++;
+                else if (answer === 1) scores.yellow++;
+                else if (answer === 2) scores.green++;
+                else if (answer === 3) scores.blue++;
+            });
+            
+            return scores;
+        }
+        
+        // DOM Elements
+        const startBtn = document.getElementById('start-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionNumber = document.getElementById('question-number');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const resultScores = document.getElementById('result-scores');
+        const histogramContainer = document.getElementById('histogram-container');
+        
+        // Event Listeners
+        startBtn.addEventListener('click', function() {
+            document.getElementById('welcome-section').classList.remove('active-section');
+            document.getElementById('question-section').classList.add('active-section');
+            loadQuestion();
+        });
+        
+        nextBtn.addEventListener('click', function() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+        
+        prevBtn.addEventListener('click', function() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        });
+        
+        restartBtn.addEventListener('click', function() {
+            currentQuestionIndex = 0;
+            answers = [];
+            document.getElementById('result-section').classList.remove('active-section');
+            document.getElementById('welcome-section').classList.add('active-section');
+            loadQuestion();
+        });
+        
+        // Load current question
+        function loadQuestion() {
+            const question = questions[currentQuestionIndex];
+            questionNumber.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+            questionText.textContent = question.text;
+            
+            optionsContainer.innerHTML = '';
+            
+            const optionLetters = ['A', 'B', 'C', 'D'];
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                if (answers[currentQuestionIndex] === index) {
+                    optionElement.classList.add('selected');
+                }
+                
+                optionElement.innerHTML = `
+                    <div class="option-letter">${optionLetters[index]}</div>
+                    <div class="option-text">${option}</div>
+                `;
+                
+                optionElement.addEventListener('click', () => {
+                    document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+                    optionElement.classList.add('selected');
+                    answers[currentQuestionIndex] = index;
+                    nextBtn.disabled = false;
+                });
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.disabled = answers[currentQuestionIndex] === undefined;
+            
+            // Update next button text for last question
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.innerHTML = '<span>See Results</span><i class="fas fa-chart-bar"></i>';
+            } else {
+                nextBtn.innerHTML = '<span>Next</span><i class="fas fa-arrow-right"></i>';
+            }
+        }
+        
+        // Show results
+        function showResults() {
+            document.getElementById('question-section').classList.remove('active-section');
+            document.getElementById('result-section').classList.add('active-section');
+            
+            const scores = calculateScores();
+            const total = questions.length;
+            
+            // Calculate percentages
+            const redPercent = Math.round((scores.red / total) * 100);
+            const yellowPercent = Math.round((scores.yellow / total) * 100);
+            const greenPercent = Math.round((scores.green / total) * 100);
+            const bluePercent = Math.round((scores.blue / total) * 100);
+            
+            // Display score cards
+            resultScores.innerHTML = `
+                <div class="score-card red">
+                    <div class="score-title">Red (Dominance)</div>
+                    <div class="score-value" style="font-size: 36px; font-weight: 700; margin: 10px 0;">${scores.red}</div>
+                    <div class="score-percent" style="font-size: 20px;">${redPercent}%</div>
+                </div>
+                <div class="score-card yellow">
+                    <div class="score-title">Yellow (Influence)</div>
+                    <div class="score-value" style="font-size: 36px; font-weight: 700; margin: 10px 0;">${scores.yellow}</div>
+                    <div class="score-percent" style="font-size: 20px;">${yellowPercent}%</div>
+                </div>
+                <div class="score-card green">
+                    <div class="score-title">Green (Steadiness)</div>
+                    <div class="score-value" style="font-size: 36px; font-weight: 700; margin: 10px 0;">${scores.green}</div>
+                    <div class="score-percent" style="font-size: 20px;">${greenPercent}%</div>
+                </div>
+                <div class="score-card blue">
+                    <div class="score-title">Blue (Conscientiousness)</div>
+                    <div class="score-value" style="font-size: 36px; font-weight: 700; margin: 10px 0;">${scores.blue}</div>
+                    <div class="score-percent" style="font-size: 20px;">${bluePercent}%</div>
+                </div>
+            `;
+            
+            // Create histogram
+            histogramContainer.innerHTML = '';
+            const colors = [
+                { name: 'Red', value: redPercent, color: '#e74c3c' },
+                { name: 'Yellow', value: yellowPercent, color: '#f1c40f' },
+                { name: 'Green', value: greenPercent, color: '#2ecc71' },
+                { name: 'Blue', value: bluePercent, color: '#3498db' }
+            ];
+            
+            colors.forEach(color => {
+                const barHeight = color.value * 2.5; // Scale for visualization
+                const bar = document.createElement('div');
+                bar.className = 'histogram-bar';
+                bar.style.height = `${barHeight}px`;
+                bar.style.background = `linear-gradient(to top, ${color.color}, ${color.color}dd)`;
+                bar.innerHTML = `
+                    <div style="position: absolute; bottom: -30px; left: 0; right: 0; text-align: center; color: #666; font-size: 14px;">
+                        ${color.name}<br>
+                        <strong>${color.value}%</strong>
+                    </div>
+                `;
+                histogramContainer.appendChild(bar);
+            });
+        }
+        
+        // Initialize
+        initializeDemoAnswers();
+        loadQuestion();
+    </script>
+</body>
+</html>
